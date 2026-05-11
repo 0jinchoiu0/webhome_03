@@ -1,0 +1,38 @@
+#!/usr/bin/env node
+
+import app from '../app.js';
+import http from 'http';
+import { initializeDatabase } from '../database/db.js';
+
+const port = process.env.PORT || 3000;
+
+// 初始化数据库
+await initializeDatabase();
+
+// 创建 HTTP 服务器
+const server = http.createServer(app);
+
+server.listen(port, () => {
+  console.log(`DRAM 价格追踪系统运行在 http://localhost:${port}`);
+});
+
+server.on('error', (error) => {
+  if (error.syscall !== 'listen') {
+    throw error;
+  }
+
+  const bind = typeof port === 'string' ? 'Pipe ' + port : 'Port ' + port;
+
+  switch (error.code) {
+    case 'EACCES':
+      console.error(bind + ' 需要提升权限');
+      process.exit(1);
+      break;
+    case 'EADDRINUSE':
+      console.error(bind + ' 已被使用');
+      process.exit(1);
+      break;
+    default:
+      throw error;
+  }
+});

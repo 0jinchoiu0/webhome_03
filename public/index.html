@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DRAM 記憶體價格追蹤系統</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-right: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 10px 20px rgba(149, 165, 166, 0.4);
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 10px 20px rgba(231, 76, 60, 0.4);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        thead {
+            background: #f8f9fa;
+            border-bottom: 3px solid #667eea;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: bold;
+            color: #333;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-box input {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.85em;
+            margin: 0;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 100px;
+            height: 100px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            table {
+                font-size: 0.9em;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💾 DRAM 記憶體價格追蹤系統</h1>
+            <p>實時監控記憶體價格變動 | 數據來源：TrendForce</p>
+        </header>
+
+        <div class="content">
+            <!-- 消息提示 -->
+            <div id="alert" class="alert"></div>
+
+            <!-- 新增記錄部分 -->
+            <div class="section">
+                <h2 class="section-title">➕ 新增價格記錄</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="product_name">商品名稱</label>
+                        <input type="text" id="product_name" placeholder="例如：DDR4 32GB" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="date">日期</label>
+                        <input type="date" id="date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="price">價格 (USD)</label>
+                        <input type="number" id="price" placeholder="0.00" step="0.01" min="0" required>
+                    </div>
+                </div>
+                <button class="btn" onclick="addPrice()">新增記錄</button>
+            </div>
+
+            <!-- 查詢部分 -->
+            <div class="section">
+                <h2 class="section-title">🔍 查詢價格</h2>
+                <div class="search-box">
+                    <input type="text" id="search_product" placeholder="搜尋商品名稱...">
+                    <button class="btn btn-secondary" onclick="searchByProduct()">搜尋</button>
+                    <button class="btn btn-secondary" onclick="loadAllPrices()">顯示全部</button>
+                </div>
+
+                <h3 style="margin-top: 30px; margin-bottom: 15px; color: #555;">📅 日期範圍查詢</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="start_date">開始日期</label>
+                        <input type="date" id="start_date">
+                    </div>
+                    <div class="form-group">
+                        <label for="end_date">結束日期</label>
+                        <input type="date" id="end_date">
+                    </div>
+                    <div class="form-group">
+                        <label for="search_range_product">商品名稱 (可選)</label>
+                        <input type="text" id="search_range_product" placeholder="留空顯示所有商品">
+                    </div>
+                </div>
+                <button class="btn" onclick="searchByDateRange()">查詢範圍</button>
+            </div>
+
+            <!-- 價格數據表格 -->
+            <div class="section">
+                <h2 class="section-title">📊 價格歷史記錄</h2>
+                <div id="table-container">
+                    <div class="empty-state">
+                        <p>目前沒有記錄，請新增記錄開始使用系統</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 初始化：設置今天日期
+        document.getElementById('date').valueAsDate = new Date();
+
+        // 添加新的價格記錄
+        async function addPrice() {
+            const product_name = document.getElementById('product_name').value.trim();
+            const date = document.getElementById('date').value;
+            const price = parseFloat(document.getElementById('price').value);
+
+            if (!product_name || !date || isNaN(price)) {
+                showAlert('請填寫所有必需欄位', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/prices', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ product_name, date, price })
+                });
+
+                if (!response.ok) {
+                    throw new Error('添加失敗');
+                }
+
+                showAlert('記錄新增成功！', 'success');
+                document.getElementById('product_name').value = '';
+                document.getElementById('price').value = '';
+                document.getElementById('date').valueAsDate = new Date();
+                loadAllPrices();
+            } catch (error) {
+                showAlert('添加記錄失敗: ' + error.message, 'error');
+            }
+        }
+
+        // 加載所有價格
+        async function loadAllPrices() {
+            try {
+                const response = await fetch('/api/prices');
+                if (!response.ok) throw new Error('加載失敗');
+                const data = await response.json();
+                displayTable(data);
+            } catch (error) {
+                showAlert('加載數據失敗: ' + error.message, 'error');
+            }
+        }
+
+        // 按商品名稱搜尋
+        async function searchByProduct() {
+            const product_name = document.getElementById('search_product').value.trim();
+            if (!product_name) {
+                showAlert('請輸入商品名稱', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/prices/search/${encodeURIComponent(product_name)}`);
+                if (!response.ok) throw new Error('搜尋失敗');
+                const data = await response.json();
+                displayTable(data);
+            } catch (error) {
+                showAlert('搜尋失敗: ' + error.message, 'error');
+            }
+        }
+
+        // 按日期範圍查詢
+        async function searchByDateRange() {
+            const startDate = document.getElementById('start_date').value;
+            const endDate = document.getElementById('end_date').value;
+            const productName = document.getElementById('search_range_product').value.trim();
+
+            if (!startDate || !endDate) {
+                showAlert('請選擇日期範圍', 'error');
+                return;
+            }
+
+            try {
+                let url = `/api/prices/range?startDate=${startDate}&endDate=${endDate}`;
+                if (productName) {
+                    url += `&productName=${encodeURIComponent(productName)}`;
+                }
+
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('查詢失敗');
+                const data = await response.json();
+                displayTable(data);
+            } catch (error) {
+                showAlert('查詢失敗: ' + error.message, 'error');
+            }
+        }
+
+        // 顯示表格
+        function displayTable(data) {
+            const container = document.getElementById('table-container');
+
+            if (!data || data.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>沒有找到符合條件的記錄</p></div>';
+                return;
+            }
+
+            let html = '<table><thead><tr>';
+            html += '<th>ID</th><th>商品名稱</th><th>日期</th><th>價格 (USD)</th><th>記錄時間</th><th>操作</th>';
+            html += '</tr></thead><tbody>';
+
+            data.forEach(item => {
+                const createdAt = new Date(item.created_at).toLocaleString('zh-TW');
+                const updatedAt = new Date(item.updated_at).toLocaleString('zh-TW');
+                html += `<tr>
+                    <td>${item.id}</td>
+                    <td>${escapeHtml(item.product_name)}</td>
+                    <td>${item.date}</td>
+                    <td>$${parseFloat(item.price).toFixed(2)}</td>
+                    <td><small>${createdAt}</small></td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-small btn-danger" onclick="deletePrice(${item.id})">删除</button>
+                        </div>
+                    </td>
+                </tr>`;
+            });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        // 刪除記錄
+        async function deletePrice(id) {
+            if (!confirm('確定要刪除這筆記錄嗎？')) return;
+
+            try {
+                const response = await fetch(`/api/prices/${id}`, { method: 'DELETE' });
+                if (!response.ok) throw new Error('刪除失敗');
+                showAlert('記錄已刪除', 'success');
+                loadAllPrices();
+            } catch (error) {
+                showAlert('刪除失敗: ' + error.message, 'error');
+            }
+        }
+
+        // 顯示提示消息
+        function showAlert(message, type) {
+            const alert = document.getElementById('alert');
+            alert.textContent = message;
+            alert.className = `alert alert-${type}`;
+            setTimeout(() => {
+                alert.style.display = 'none';
+            }, 5000);
+        }
+
+        // 轉義 HTML
+        function escapeHtml(text) {
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        // 頁面加載時獲取所有價格
+        loadAllPrices();
+    </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "dram-price-tracker",
+  "version": "1.0.0",
+  "description": "DRAM 記憶體價格追蹤系統",
+  "type": "module",
+  "main": "app.js",
+  "scripts": {
+    "start": "node ./bin/www",
+    "dev": "node --watch ./bin/www"
+  },
+  "keywords": ["dram", "price", "tracker"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.18.2",
+    "sqlite3": "^5.1.6",
+    "body-parser": "^1.20.2"
+  },
+  "devDependencies": {}
+}
